@@ -1,0 +1,96 @@
+debug:
+    inspect_books: false
+    # random_seed: 1994
+
+training:
+    n_threads: 1
+    n_samples: 1
+    n_episodes: 1
+
+evaluation:
+    n_samples: 61
+    use_train_sample: false
+
+    random_agent: false
+
+learning:
+    memory_size: 10000000
+    n_tilings: 32
+    n_actions: 9
+
+    algorithm: sarsa
+
+    group_weights: [0.6, 0.1, 0.3]
+
+    gamma: 0.97
+    lambda: 0.96
+
+    omega: 1.0
+    alpha_start: 0.001
+    alpha_floor: 0.001
+
+    beta: 0.005
+
+policy:
+    type: fixed
+    fixed_action: 0
+
+    eps_init: 0.7
+    eps_floor: 0.0001
+    eps_T: 1000
+
+    spread_lookback: 45
+
+reward:
+    measure: pnl_damped
+
+    damping_factor: 0.6
+
+    pnl_lookback: 0
+
+    pos_weight: 0.0
+    pnl_weight: 1.0
+
+state:
+    variables: ["pos", "a_dist", "b_dist", "mpm", "spd", "vol", "imb", "svl"]
+    lookback:
+        mpm: 15
+        vlt: 60
+        svl: 60
+        rsi: 0
+        vwap: 0
+
+data:
+    symbols: ["VOD.L"]
+
+    md_dir: "/home/myuser/data/spooner_data/md"
+    tas_dir: "/home/myuser/data/spooner_data/tas"
+
+market:
+    transaction_fee: 0.0
+    rebate_bps: 0.4
+
+
+    target_price:
+        type: midprice
+
+        lookback: 1
+
+    latency:
+        type: fixed
+
+        floor: 0.0
+
+        mu: 0.0
+        sigma: 0.0
+
+    pos_ub: 10000
+    pos_lb: -10000
+
+    order_size: 1000
+
+logging:
+    log_learning: true
+    log_backtest: true
+
+    max_size: 50000000000000

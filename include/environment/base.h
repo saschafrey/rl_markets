@@ -68,6 +68,7 @@ class Base
         const float r_trd_weight;
         const float r_pnl_weight;
         const float r_damping_factor;
+        const float r_rebate_bps;
 
         // Windowed components
         Accumulator<double> f_vwap_numer;

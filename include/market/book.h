@@ -9,6 +9,8 @@
 
 #include "market/order.h"
 #include "utilities/comparison.h"
+#include "utilities/config.h"
+
 
 using namespace std;
 
@@ -47,8 +49,11 @@ class Book
         double observed_transaction_value_;
         long observed_transaction_volume_;
 
+        double rebate_bips_;
+
     protected:
-        Book();
+        Book(Config &c);
+        Book()=default;
 
         inline OMI GetOrder(double price);
         inline bool OrderExists(OMI it);
@@ -114,6 +119,9 @@ class Book
 template<size_t DEPTH = 5>
 struct AskBook: public Book<FloatComparator<>, DEPTH>
 {
+    AskBook() = default;
+    AskBook(Config &c) : Book<FloatComparator<>, DEPTH>(c) {}   
+
     std::tuple<long, double, double>
         ApplyTransactions(
             const std::map<double, long, FloatComparator<>>& transactions,
@@ -126,6 +134,9 @@ struct AskBook: public Book<FloatComparator<>, DEPTH>
 template<size_t DEPTH = 5>
 struct BidBook: public Book<ReverseFloatComparator<>, DEPTH>
 {
+    BidBook() = default;
+    BidBook(Config &c) : Book<ReverseFloatComparator<>, DEPTH>(c) {}
+
     std::tuple<long, double, double>
         ApplyTransactions(
             const std::map<double, long, FloatComparator<>>& transactions,

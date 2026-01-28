@@ -15,7 +15,7 @@ using namespace market;
 using namespace market::measure;
 
 template<typename C, size_t DEPTH>
-Book<C, DEPTH>::Book():
+Book<C, DEPTH>::Book(Config &c):
     price_comparator_(),
 
     open_orders(price_comparator_),
@@ -30,7 +30,10 @@ Book<C, DEPTH>::Book():
     last_total_volume_(0L),
 
     observed_transaction_value_(0.0),
-    observed_transaction_volume_(0L)
+    observed_transaction_volume_(0L),
+
+    rebate_bips_(c["market"]["rebate_bps"].as<double>(1.0))
+
 {
     Reset();
 }
@@ -410,8 +413,8 @@ std::tuple<long, double, double>
             long order_exec = _order_rem - o_it->second->remaining();
 
             volume -= order_exec;
-            proxy += (o_it->first - reference_price) * order_exec;
-            value += o_it->first * order_exec;
+            proxy += ((o_it->first * (1+this->rebate_bips_/10000))- reference_price) * order_exec;
+            value += o_it->first * order_exec * (1+this->rebate_bips_/10000);
 
             if (o_it->second->isExecuted()) {
                 // Order executed:
@@ -493,8 +496,8 @@ std::tuple<long, double, double> BidBook<DEPTH>::ApplyTransactions(
             long order_exec = _order_rem - o_it->second->remaining();
 
             volume += order_exec;
-            proxy += (reference_price - o_it->first) * order_exec;
-            value -= o_it->first * order_exec;
+            proxy += (reference_price - ((o_it->first * (1-this->rebate_bips_/10000)))) * order_exec;
+            value -= (o_it->first * (1-this->rebate_bips_/10000)) * order_exec;
 
             if (o_it->second->isExecuted()) {
                 // Order executed:
@@ -565,8 +568,8 @@ std::tuple<long, double, double> BookUtils::HandleAdverseSelection(
         long rem = it_a->second->remaining();
 
         volume -= rem;
-        proxy += rem * (it_a->first - rp);
-        value += rem * it_a->first;
+        proxy += rem * ((it_a->first * (1+ask_book.rebate_bips_/10000)) - rp);
+        value += rem * (it_a->first * (1+ask_book.rebate_bips_/10000));
 
         it_a->second->doTransaction(rem);
 
@@ -579,8 +582,8 @@ std::tuple<long, double, double> BookUtils::HandleAdverseSelection(
         long rem = it_b->second->remaining();
 
         volume += rem;
-        proxy += rem * (rp - it_b->first);
-        value -= rem * it_b->first;
+        proxy += rem * (rp - (((it_b->first * (1-bid_book.rebate_bips_/10000)))));
+        value -= rem * (it_b->first * (1-bid_book.rebate_bips_/10000));
 
         it_b->second->doTransaction(rem);
 

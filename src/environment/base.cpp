@@ -12,8 +12,8 @@ using namespace environment;
 using namespace market::measure;
 
 Base::Base(Config &c):
-    ask_book_(),
-    bid_book_(),
+    ask_book_(c),
+    bid_book_(c),
 
     risk_manager_(ask_book_, bid_book_,
                   std::make_pair(c["market"]["pos_lb"].as<long>(),
@@ -28,6 +28,8 @@ Base::Base(Config &c):
     r_pos_weight(c["reward"]["pos_weight"].as<float>(0.0)),
     r_trd_weight(c["reward"]["trd_weight"].as<float>(0.0)),
     r_pnl_weight(c["reward"]["pnl_weight"].as<float>(1.0)),
+
+    r_rebate_bps(c["reward"]["rebate_bps"].as<float>(1.0)),
 
     r_damping_factor(c["reward"]["damping_factor"].as<float>(1.0)),
 

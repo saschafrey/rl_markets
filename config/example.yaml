@@ -5,10 +5,10 @@ debug:
 training:
     n_threads: 1
     n_samples: 1
-    n_episodes: 2000
+    n_episodes: 1
 
 evaluation:
-    n_samples: 25
+    n_samples: 61
     use_train_sample: false
 
     random_agent: false
@@ -18,7 +18,7 @@ learning:
     n_tilings: 32
     n_actions: 9
 
-    algorithm: q_learn
+    algorithm: sarsa
 
     group_weights: [0.6, 0.1, 0.3]
 
@@ -32,8 +32,8 @@ learning:
     beta: 0.005
 
 policy:
-    type: epsilon_greedy
-    fixed_action: 2
+    type: fixed
+    fixed_action: 1
 
     eps_init: 0.7
     eps_floor: 0.0001
@@ -61,13 +61,15 @@ state:
         vwap: 0
 
 data:
-    symbols: ["VOD.L"]
+    symbols: ["AMZN.NASDAQ"]
 
     md_dir: "/home/myuser/data/spooner_data/md"
     tas_dir: "/home/myuser/data/spooner_data/tas"
 
 market:
     transaction_fee: 0.0
+    rebate_bps: 0.0
+
 
     target_price:
         type: midprice
